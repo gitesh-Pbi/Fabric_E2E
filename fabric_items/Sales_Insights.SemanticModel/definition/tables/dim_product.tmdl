@@ -1,0 +1,101 @@
+table dim_product
+	lineageTag: 0c5ee0c1-0fc4-403c-af91-983f642a2d80
+	sourceLineageTag: [gold].[dim_product]
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 15161082-892c-43ae-a451-1ea0fbeba577
+		sourceLineageTag: product_id
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 145f5f5e-ee02-42e6-9523-ba4d780c3a20
+		sourceLineageTag: sku
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 463ec494-5618-42ba-875c-210539cc9897
+		sourceLineageTag: product_name
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 35b53e61-59b7-4646-a7b9-373787a03052
+		sourceLineageTag: category
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: e2354e57-64e2-4318-9b73-896e4c2ed3bc
+		sourceLineageTag: subcategory
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 5a02cbe7-3ab7-4d91-acce-0fe1080b4ac7
+		sourceLineageTag: unit_cost
+		summarizeBy: none
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column list_price
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: ea67df47-4d2e-4bbd-85c6-41e83dd483e0
+		sourceLineageTag: list_price
+		summarizeBy: none
+		sourceColumn: list_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column is_discontinued
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 142a82d4-18eb-423a-aec7-f4adab7daeed
+		sourceLineageTag: is_discontinued
+		summarizeBy: none
+		sourceColumn: is_discontinued
+
+		annotation SummarizationSetBy = Automatic
+
+	column modified_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 58e23132-cb62-4471-aa71-73cb536c3d5e
+		sourceLineageTag: modified_at
+		summarizeBy: none
+		sourceColumn: modified_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = entity
+		mode: directLake
+		source
+			entityName: dim_product
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

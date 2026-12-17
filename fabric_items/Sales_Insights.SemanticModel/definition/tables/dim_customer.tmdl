@@ -1,0 +1,156 @@
+table dim_customer
+	lineageTag: f3de876c-1318-4e85-9e75-037681c3812b
+	sourceLineageTag: [gold].[dim_customer]
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 22ff5978-8aec-4c65-a858-d5dc084a0fde
+		sourceLineageTag: customer_key
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 72225f13-e4eb-4a14-9c34-857a6ec50f46
+		sourceLineageTag: customer_id
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_code
+		dataType: string
+		lineageTag: f1cbe046-6a1e-4345-b8db-35e6de9e8fa9
+		sourceLineageTag: customer_code
+		summarizeBy: none
+		sourceColumn: customer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: a38a0345-c26f-4e67-8bf4-7e0ef770568e
+		sourceLineageTag: customer_name
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column tax_id
+		dataType: string
+		lineageTag: ee91078d-aa4c-4ca4-bf84-0f8dbd11b53f
+		sourceLineageTag: tax_id
+		summarizeBy: none
+		sourceColumn: tax_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 2a16c8ed-f2ef-49c3-b606-804d90d1ed72
+		sourceLineageTag: segment
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c93bccb4-86b1-402a-8150-c5133572af74
+		sourceLineageTag: region_id
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: b1cced8e-d722-4c83-a24e-35d8080933c6
+		sourceLineageTag: city
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_code
+		dataType: string
+		lineageTag: c9e3ae33-e89a-451b-af16-fdc5f1a8f680
+		sourceLineageTag: state_code
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_limit
+		dataType: double
+		lineageTag: a4424f44-58f5-4012-935f-b313e13f2357
+		sourceLineageTag: credit_limit
+		summarizeBy: none
+		sourceColumn: credit_limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column modified_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 20145921-1192-47a4-8a19-26dc9043ba8d
+		sourceLineageTag: modified_at
+		summarizeBy: none
+		sourceColumn: modified_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 70d1420d-ff25-44b5-a605-53549693b807
+		sourceLineageTag: date_from
+		summarizeBy: none
+		sourceColumn: date_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: eaf98d09-c8b5-4ae6-92b5-165e9cc90fd0
+		sourceLineageTag: date_to
+		summarizeBy: none
+		sourceColumn: date_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2917ac2e-4074-49ed-9428-6e65d5070b81
+		sourceLineageTag: is_current
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_inferred
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 11ac668d-ab4d-4991-9fda-3805e05ceca4
+		sourceLineageTag: is_inferred
+		summarizeBy: none
+		sourceColumn: is_inferred
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = entity
+		mode: directLake
+		source
+			entityName: dim_customer
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

@@ -1,0 +1,220 @@
+table fact_sales
+	lineageTag: d845a825-b9c8-43b7-83e9-38fd47300706
+	sourceLineageTag: [gold].[fact_sales]
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fbaf1680-41fd-49da-82cb-b7708a51a1fd
+		sourceLineageTag: order_id
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_line_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d882bb8-0482-4ed3-9b9d-5d370d0e3d0a
+		sourceLineageTag: order_line_id
+		summarizeBy: sum
+		sourceColumn: order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c786c136-72e4-49bc-91bf-807febccd570
+		sourceLineageTag: product_id
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d7a5f301-9031-4a69-97da-3e5bf3deef69
+		sourceLineageTag: customer_key
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_rep_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 71f2e2d0-48e8-4b71-97e9-6e43bd4a6243
+		sourceLineageTag: sales_rep_key
+		summarizeBy: none
+		sourceColumn: sales_rep_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a375558b-ce91-420d-8bab-c0faaac2f863
+		sourceLineageTag: region_id
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5dd8ad68-b28f-433c-bfea-d4db889029a5
+		sourceLineageTag: order_date
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_code
+		dataType: string
+		lineageTag: 523b4cae-c487-4b97-95a1-1f635beb9250
+		sourceLineageTag: currency_code
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c70301cb-2192-4957-9b99-cf329aef1b10
+		sourceLineageTag: quantity
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column unit_price
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 0d817930-f618-4ee5-b97e-636753b58db4
+		sourceLineageTag: unit_price
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column discount_pct
+		dataType: double
+		lineageTag: d49f0c88-4d5d-4e8f-9f39-7af91691e7e7
+		sourceLineageTag: discount_pct
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_cost
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 59416e5b-e6ac-4bbd-bb73-9f70eb419b1d
+		sourceLineageTag: unit_cost
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column rate_to_usd
+		dataType: double
+		lineageTag: bea24b37-2576-4058-98ec-02ac352f536a
+		sourceLineageTag: rate_to_usd
+		summarizeBy: sum
+		sourceColumn: rate_to_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_amount
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 6fc90b22-b804-4da6-939b-fbf12049d4aa
+		sourceLineageTag: gross_sales_amount
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column discount_amount
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: d0df344c-4aed-435d-84fb-11943df3489d
+		sourceLineageTag: discount_amount
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column net_sales_amount
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: f741ac01-cd0e-4c54-89ff-f733d1349c39
+		sourceLineageTag: net_sales_amount
+		summarizeBy: sum
+		sourceColumn: net_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_product_cost
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 57f0ba67-189e-4826-a42c-9e61153f4f92
+		sourceLineageTag: total_product_cost
+		summarizeBy: sum
+		sourceColumn: total_product_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column net_sales_amount_usd
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c206932f-a64a-483d-ba87-cc962cb5537d
+		sourceLineageTag: net_sales_amount_usd
+		summarizeBy: sum
+		sourceColumn: net_sales_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_product_cost_usd
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 5c8969f7-3499-416d-98de-46845c008072
+		sourceLineageTag: total_product_cost_usd
+		summarizeBy: sum
+		sourceColumn: total_product_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition fact_sales = entity
+		mode: directLake
+		source
+			entityName: fact_sales
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

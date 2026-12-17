@@ -1,0 +1,11 @@
+expression 'DirectLake - Brightline_Gold' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/72ee0360-8ca0-40a7-b349-902638ca9da8/c093a9a4-9c01-4f48-90c2-dcabf9e0d418", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: 28fb7a9f-73f6-49f2-8d33-cdd0e49ecfd8
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[etl].[etl_audit_log]"}},"objectType":"Table"}]
+

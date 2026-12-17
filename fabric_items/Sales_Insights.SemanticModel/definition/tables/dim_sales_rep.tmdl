@@ -1,0 +1,119 @@
+table dim_sales_rep
+	lineageTag: 680e5df7-0673-45b8-ad6a-649e734a9b7a
+	sourceLineageTag: [gold].[dim_sales_rep]
+
+	column sales_rep_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a72d3bf-ced5-465b-816d-b72156c9e6ad
+		sourceLineageTag: sales_rep_key
+		summarizeBy: none
+		sourceColumn: sales_rep_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_rep_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b50b8b22-56b0-4780-b123-37d49726bdcf
+		sourceLineageTag: sales_rep_id
+		summarizeBy: none
+		sourceColumn: sales_rep_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 0300509a-d124-4277-b020-37661b487dec
+		sourceLineageTag: full_name
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: 97a90d71-a730-4ba0-aeb9-87f879162868
+		sourceLineageTag: email
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e7b2892-c7be-4a7b-8462-82f15c802909
+		sourceLineageTag: region_id
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column hire_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fa79648e-e68a-4d1b-aa1f-4516fd9cdf46
+		sourceLineageTag: hire_date
+		summarizeBy: none
+		sourceColumn: hire_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c3e5c645-f4fc-4a5f-b68d-a2e147d28864
+		sourceLineageTag: is_active
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column modified_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5a0f7e2c-027a-4057-a6de-5f0173fcebde
+		sourceLineageTag: modified_at
+		summarizeBy: none
+		sourceColumn: modified_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6c2c3b58-9933-47fb-b4f5-c2b437e5baba
+		sourceLineageTag: effective_start_date
+		summarizeBy: none
+		sourceColumn: effective_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 25c0245a-4221-4b0f-88e8-8bb6b130355f
+		sourceLineageTag: effective_end_date
+		summarizeBy: none
+		sourceColumn: effective_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e7ddf9ff-7364-409b-bd4d-023553e6190b
+		sourceLineageTag: is_current
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_sales_rep = entity
+		mode: directLake
+		source
+			entityName: dim_sales_rep
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

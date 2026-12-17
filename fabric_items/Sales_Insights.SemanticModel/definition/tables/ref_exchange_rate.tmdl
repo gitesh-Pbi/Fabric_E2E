@@ -1,0 +1,51 @@
+table ref_exchange_rate
+	lineageTag: c966ca26-ee43-4c58-be8c-a563d654d74c
+	sourceLineageTag: [gold].[ref_exchange_rate]
+
+	column rate_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7537b0c9-d2bf-4d29-b654-539053d4e501
+		sourceLineageTag: rate_date
+		summarizeBy: none
+		sourceColumn: rate_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_code
+		dataType: string
+		lineageTag: b937f964-e676-4174-93d1-b9c812796476
+		sourceLineageTag: currency_code
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_to_usd
+		dataType: double
+		lineageTag: 6bda48a5-3c45-4e67-9c53-917f926a621d
+		sourceLineageTag: rate_to_usd
+		summarizeBy: sum
+		sourceColumn: rate_to_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_filled
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b3599d7e-3a46-4e39-8d61-825c9e114b3d
+		sourceLineageTag: is_filled
+		summarizeBy: none
+		sourceColumn: is_filled
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ref_exchange_rate = entity
+		mode: directLake
+		source
+			entityName: ref_exchange_rate
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

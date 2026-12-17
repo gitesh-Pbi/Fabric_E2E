@@ -1,0 +1,39 @@
+table dim_region
+	lineageTag: db40d693-55cb-4d3c-83a7-bf6b42d8a2f2
+	sourceLineageTag: [gold].[dim_region]
+
+	column region_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ef0f1e10-54d9-47b1-bdb8-21dfa158e2a4
+		sourceLineageTag: region_id
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_code
+		dataType: string
+		lineageTag: 6d124a69-d76f-4974-89bf-ce9f04304146
+		sourceLineageTag: region_code
+		summarizeBy: none
+		sourceColumn: region_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_name
+		dataType: string
+		lineageTag: f0f262cf-6e0b-44bb-ae8b-722dae36f811
+		sourceLineageTag: region_name
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_region = entity
+		mode: directLake
+		source
+			entityName: dim_region
+			schemaName: gold
+			expressionSource: 'DirectLake - Brightline_Gold'
+

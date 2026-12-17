@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "PL_SalesOrder_line_Silver"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dc2f17af-e2a0-86e8-4b33-b8287f290c4f"
+  }
+}

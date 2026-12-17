@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "Execute_usp"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d106d8b1-95d5-a285-4874-5dcc0adf9104"
+  }
+}

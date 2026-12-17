@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "copytostage"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5d685a5c-e2ee-a957-4796-83a2af29fbb8"
+  }
+}

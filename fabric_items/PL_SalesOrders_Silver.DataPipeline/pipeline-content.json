@@ -1,0 +1,636 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "LakehouseTableSource"
+          },
+          "datasetSettings": {
+            "type": "LakehouseTable",
+            "typeProperties": {
+              "schema": "control",
+              "table": "load_control"
+            },
+            "schema": [],
+            "linkedService": {
+              "name": "LH_Brighline",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "artifactId": "3b77d793-7528-9c69-4db9-954324296cd9",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000",
+                  "rootFolder": "Tables"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "firstRowOnly": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "captureloadstatus",
+        "dependsOn": []
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(activity('captureloadstatus').output.initial_load_done, false)",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "partitionOption": "None",
+                  "queryTimeout": "02:00:00",
+                  "datasetSettings": {
+                    "type": "SqlServerTable",
+                    "typeProperties": {
+                      "schema": "dbo",
+                      "table": "sales_order",
+                      "database": "BrightlineOps"
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "OverwriteSchema",
+                  "applyVOrder": false,
+                  "enableTimestampNtz": false,
+                  "partitionOption": "None",
+                  "datasetSettings": {
+                    "type": "LakehouseTable",
+                    "typeProperties": {
+                      "schema": "stage",
+                      "table": "sales_order"
+                    },
+                    "schema": [],
+                    "linkedService": {
+                      "name": "LH_Brighline",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "3b77d793-7528-9c69-4db9-954324296cd9",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Tables"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "InitialCopy",
+              "dependsOn": [
+                {
+                  "activity": "LSNbeforeCDC",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Script",
+              "typeProperties": {
+                "database": "BrightlineOps",
+                "scripts": [
+                  {
+                    "text": {
+                      "value": "SELECT sys.fn_cdc_get_max_lsn() AS initial_boundary;",
+                      "type": "Expression"
+                    },
+                    "type": "Query"
+                  }
+                ],
+                "scriptBlockExecutionTimeout": "02:00:00"
+              },
+              "externalReferences": {
+                "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "LSNbeforeCDC",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "InitialVsCDCLoad",
+                "value": "Initial"
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetInitialFlag",
+              "dependsOn": [
+                {
+                  "activity": "InitialCopy",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "PrevLSN",
+                "value": {
+                  "value": "@activity('LSNbeforeCDC').output.resultSets[0].rows[0].initial_boundary",
+                  "type": "Expression"
+                }
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetPrevLSN",
+              "dependsOn": [
+                {
+                  "activity": "SetInitialFlag",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "Table",
+                "value": "sales_order"
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetTable",
+              "dependsOn": [
+                {
+                  "activity": "SetPrevLSN",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "LakehouseTableSource"
+                },
+                "datasetSettings": {
+                  "type": "LakehouseTable",
+                  "typeProperties": {
+                    "schema": "control",
+                    "table": "load_control"
+                  },
+                  "schema": [],
+                  "linkedService": {
+                    "name": "LH_Brighline",
+                    "properties": {
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "artifactId": "3b77d793-7528-9c69-4db9-954324296cd9",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000",
+                        "rootFolder": "Tables"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                },
+                "firstRowOnly": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "GetPrevLSNBoundary",
+              "dependsOn": []
+            },
+            {
+              "type": "Script",
+              "typeProperties": {
+                "database": "BrightlineOps",
+                "scripts": [
+                  {
+                    "text": {
+                      "value": "@concat(\n'DECLARE @b64 VARCHAR(30) = ''',\nactivity('GetPrevLSNBoundary').output.value[0].last_lsn,\n''';\nDECLARE @xml XML =\n    CAST(''<x>'' + @b64 + ''</x>'' AS XML);\nDECLARE @checkpoint BINARY(10) =\n    @xml.value(\n        ''xs:base64Binary((/x/text())[1])'',\n        ''VARBINARY(10)''\n    );\nDECLARE @capture_instance SYSNAME = ''dbo_sales_order'';\nDECLARE @min_lsn BINARY(10) =\n    sys.fn_cdc_get_min_lsn(@capture_instance);\nDECLARE @max_lsn BINARY(10) =\n    sys.fn_cdc_get_max_lsn();\nDECLARE @from_lsn BINARY(10) =\n    sys.fn_cdc_increment_lsn(@checkpoint);\nSELECT\n    CONVERT(VARCHAR(22), @checkpoint, 1) AS CheckpointLSN,\n    CONVERT(VARCHAR(22), @min_lsn, 1) AS MinLSN,\n    CONVERT(VARCHAR(22), @max_lsn, 1) AS MaxLSN,\n    CONVERT(VARCHAR(22), @from_lsn, 1) AS FromLSN,\n    CONVERT(VARCHAR(22), @max_lsn, 1) AS ToLSN,\n    (\n        SELECT @max_lsn\n        FOR XML PATH(''''), BINARY BASE64\n    ) AS ToLSN_Base64,\n    CASE\n        WHEN @from_lsn >= @min_lsn THEN 1\n        ELSE 0\n    END AS RetentionValid,\n    CASE\n        WHEN @from_lsn <= @max_lsn THEN 1\n        ELSE 0\n    END AS HasChanges;'\n)",
+                      "type": "Expression"
+                    },
+                    "type": "Query"
+                  }
+                ],
+                "scriptBlockExecutionTimeout": "02:00:00"
+              },
+              "externalReferences": {
+                "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "GetMin_MaxLSN",
+              "dependsOn": [
+                {
+                  "activity": "GetPrevLSNBoundary",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat(\n'SELECT *\nFROM cdc.fn_cdc_get_all_changes_dbo_sales_order(',\nactivity('GetMin_MaxLSN').output.resultSets[0].rows[0].FromLSN,\n',',\nactivity('GetMin_MaxLSN').output.resultSets[0].rows[0].ToLSN,\n',''all'')'\n)",
+                    "type": "Expression"
+                  },
+                  "partitionOption": "None",
+                  "queryTimeout": "02:00:00",
+                  "datasetSettings": {
+                    "type": "SqlServerTable",
+                    "typeProperties": {
+                      "database": "BrightlineOps"
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "Append",
+                  "applyVOrder": false,
+                  "enableTimestampNtz": false,
+                  "partitionOption": "None",
+                  "datasetSettings": {
+                    "type": "LakehouseTable",
+                    "typeProperties": {
+                      "schema": "stage",
+                      "table": "sales_order_CDC"
+                    },
+                    "schema": [],
+                    "linkedService": {
+                      "name": "LH_Brighline",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "3b77d793-7528-9c69-4db9-954324296cd9",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Tables"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "CopyCDCData",
+              "dependsOn": [
+                {
+                  "activity": "GetMin_MaxLSN",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "InitialVsCDCLoad",
+                "value": "CDC"
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetCDCFlag",
+              "dependsOn": [
+                {
+                  "activity": "CopyCDCData",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "CopyCDCData_copy1",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "PrevLSN",
+                "value": {
+                  "value": "@activity('GetMin_MaxLSN').output.resultSets[0].rows[0].ToLSN_Base64",
+                  "type": "Expression"
+                }
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetPreviousLSN",
+              "dependsOn": [
+                {
+                  "activity": "SetCDCFlag",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "Table",
+                "value": "Sales_Order"
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "SetTable_copy1",
+              "dependsOn": [
+                {
+                  "activity": "SetPreviousLSN",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat(\n'SELECT *\nFROM cdc.fn_cdc_get_all_changes_dbo_sales_order(',\nactivity('GetMin_MaxLSN').output.resultSets[0].rows[0].FromLSN,\n',',\nactivity('GetMin_MaxLSN').output.resultSets[0].rows[0].ToLSN,\n',''all'')'\n)",
+                    "type": "Expression"
+                  },
+                  "partitionOption": "None",
+                  "queryTimeout": "02:00:00",
+                  "datasetSettings": {
+                    "type": "SqlServerTable",
+                    "typeProperties": {
+                      "database": "BrightlineOps"
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "Append",
+                  "applyVOrder": false,
+                  "enableTimestampNtz": false,
+                  "partitionOption": "None",
+                  "datasetSettings": {
+                    "type": "LakehouseTable",
+                    "typeProperties": {
+                      "schema": "stage",
+                      "table": "sales_order_CDC_history"
+                    },
+                    "schema": [],
+                    "linkedService": {
+                      "name": "LH_Brighline",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "3b77d793-7528-9c69-4db9-954324296cd9",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Tables"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "CopyCDCData_copy1",
+              "dependsOn": [
+                {
+                  "activity": "GetMin_MaxLSN",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "InitialorCDC",
+        "dependsOn": [
+          {
+            "activity": "Filter1",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "56e1058b-be9a-a353-4d33-6d423af76aa5",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "InitialVsCDC": {
+              "value": {
+                "value": "@variables('InitialVsCDCLoad')",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "PrevLSNProcessed": {
+              "value": {
+                "value": "@variables('PrevLSN')",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "Table": {
+              "value": {
+                "value": "@variables('Table')",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Notebook1",
+        "dependsOn": [
+          {
+            "activity": "InitialorCDC",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Filter",
+        "typeProperties": {
+          "items": {
+            "value": "@activity('captureloadstatus').output.value",
+            "type": "Expression"
+          },
+          "condition": {
+            "value": "@equals(item().source_table, 'sales_order')",
+            "type": "Expression"
+          }
+        },
+        "name": "Filter1",
+        "dependsOn": [
+          {
+            "activity": "captureloadstatus",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "b0c66a9c-f520-b9ee-49ec-a4f0e20f0350",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Notebook2",
+        "dependsOn": [
+          {
+            "activity": "Notebook1",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "variables": {
+      "InitialVsCDCLoad": {
+        "type": "String",
+        "defaultValue": "Initial"
+      },
+      "PrevLSN": {
+        "type": "String"
+      },
+      "Table": {
+        "type": "String"
+      }
+    }
+  }
+}
