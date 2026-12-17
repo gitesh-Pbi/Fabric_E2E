@@ -1,0 +1,472 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "LakehouseTableSource"
+          },
+          "datasetSettings": {
+            "type": "LakehouseTable",
+            "typeProperties": {
+              "schema": "bronze",
+              "table": "ingestion_metadata"
+            },
+            "schema": [],
+            "linkedService": {
+              "name": "LH_BrightLine",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000",
+                  "rootFolder": "Tables"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "firstRowOnly": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "LookupTable",
+        "dependsOn": []
+      },
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@activity('FilterPendingTables').output.value",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "IfCondition",
+              "typeProperties": {
+                "expression": {
+                  "value": "@not(empty(item().capture_instance))",
+                  "type": "Expression"
+                },
+                "ifTrueActivities": [
+                  {
+                    "type": "Script",
+                    "typeProperties": {
+                      "database": "BrightlineOps",
+                      "scripts": [
+                        {
+                          "text": {
+                            "value": "@concat(\n    'DECLARE @BoundaryLSN BINARY(10) = sys.fn_cdc_get_max_lsn(); ',\n    'SELECT ',\n    'sys.fn_cdc_get_min_lsn(''',\n    item().capture_instance,\n    ''') AS MinLSN, ',\n    '@BoundaryLSN AS MaxLSN, ',\n    'sys.fn_cdc_map_lsn_to_time(@BoundaryLSN) AS MaxLSNTime;'\n)",
+                            "type": "Expression"
+                          },
+                          "type": "Query"
+                        }
+                      ],
+                      "scriptBlockExecutionTimeout": "02:00:00"
+                    },
+                    "externalReferences": {
+                      "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Capture_Initial_Boundary",
+                    "dependsOn": []
+                  },
+                  {
+                    "type": "Copy",
+                    "typeProperties": {
+                      "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": {
+                          "value": "@concat(\n    'SELECT * FROM ',\n    item().source_schema,\n    '.',\n    item().source_table\n)",
+                          "type": "Expression"
+                        },
+                        "partitionOption": "None",
+                        "queryTimeout": "02:00:00",
+                        "datasetSettings": {
+                          "type": "SqlServerTable",
+                          "typeProperties": {
+                            "table": "",
+                            "database": "BrightlineOps"
+                          },
+                          "schema": [],
+                          "externalReferences": {
+                            "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "sink": {
+                        "type": "LakehouseTableSink",
+                        "tableActionOption": "OverwriteSchema",
+                        "applyVOrder": false,
+                        "enableTimestampNtz": false,
+                        "partitionOption": "None",
+                        "datasetSettings": {
+                          "type": "LakehouseTable",
+                          "typeProperties": {
+                            "schema": {
+                              "value": "@item().destination_schema",
+                              "type": "Expression"
+                            },
+                            "table": {
+                              "value": "@item().destination_table",
+                              "type": "Expression"
+                            }
+                          },
+                          "schema": [],
+                          "linkedService": {
+                            "name": "LH_BrightLine",
+                            "properties": {
+                              "type": "Lakehouse",
+                              "typeProperties": {
+                                "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                                "rootFolder": "Tables"
+                              },
+                              "annotations": []
+                            }
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                          "allowDataTruncation": true,
+                          "treatBooleanAsNumber": false
+                        }
+                      },
+                      "enableStaging": false
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Copy_Source_To_Bronze_Snapshot",
+                    "dependsOn": [
+                      {
+                        "activity": "Set_Variable_Initial_Boundary",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SetVariable",
+                    "typeProperties": {
+                      "variableName": "vInitialBoundaryLSN",
+                      "value": {
+                        "value": "@activity('Capture_Initial_Boundary').output.resultSets[0].rows[0].MaxLSN",
+                        "type": "Expression"
+                      }
+                    },
+                    "policy": {
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Set_Variable_Initial_Boundary",
+                    "dependsOn": [
+                      {
+                        "activity": "Capture_Initial_Boundary",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "ifFalseActivities": [
+                  {
+                    "type": "Copy",
+                    "typeProperties": {
+                      "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": {
+                          "value": "@concat(\n    'SELECT * FROM ',\n    item().source_schema,\n    '.',\n    item().source_table\n)",
+                          "type": "Expression"
+                        },
+                        "partitionOption": "None",
+                        "queryTimeout": "02:00:00",
+                        "datasetSettings": {
+                          "type": "SqlServerTable",
+                          "typeProperties": {
+                            "table": "",
+                            "database": "BrightlineOps"
+                          },
+                          "schema": [],
+                          "externalReferences": {
+                            "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "sink": {
+                        "type": "LakehouseTableSink",
+                        "tableActionOption": "OverwriteSchema",
+                        "applyVOrder": false,
+                        "enableTimestampNtz": false,
+                        "partitionOption": "None",
+                        "datasetSettings": {
+                          "type": "LakehouseTable",
+                          "typeProperties": {
+                            "schema": {
+                              "value": "@item().destination_schema",
+                              "type": "Expression"
+                            },
+                            "table": {
+                              "value": "@item().destination_table",
+                              "type": "Expression"
+                            }
+                          },
+                          "schema": [],
+                          "linkedService": {
+                            "name": "LH_BrightLine",
+                            "properties": {
+                              "type": "Lakehouse",
+                              "typeProperties": {
+                                "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                                "rootFolder": "Tables"
+                              },
+                              "annotations": []
+                            }
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                          "allowDataTruncation": true,
+                          "treatBooleanAsNumber": false
+                        }
+                      },
+                      "enableStaging": false
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Copy_Source_To_Bronze_Snapshot_copy1",
+                    "dependsOn": []
+                  }
+                ]
+              },
+              "name": "If_CDC_Enabled",
+              "dependsOn": [
+                {
+                  "activity": "NB_Set_Load_Start",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "9657d332-a610-baff-4107-48e3fc8bf06f",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "pOperation": {
+                    "value": "START",
+                    "type": "string"
+                  },
+                  "pSourceSchema": {
+                    "value": {
+                      "value": "@item().source_schema",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pSourceTable": {
+                    "value": {
+                      "value": "@item().source_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pCaptureInstance": {
+                    "value": {
+                      "value": "@item().capture_instance",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pBoundaryLSN": {
+                    "value": "",
+                    "type": "string"
+                  },
+                  "pErrorMessage": {
+                    "value": "",
+                    "type": "string"
+                  }
+                }
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "NB_Set_Load_Start",
+              "dependsOn": []
+            },
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "9657d332-a610-baff-4107-48e3fc8bf06f",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "pOperation": {
+                    "value": "SUCCESS",
+                    "type": "string"
+                  },
+                  "pSourceSchema": {
+                    "value": {
+                      "value": "@item().source_schema",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pSourceTable": {
+                    "value": {
+                      "value": "@item().source_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pCaptureInstance": {
+                    "value": {
+                      "value": "@item().capture_instance",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pBoundaryLSN": {
+                    "value": {
+                      "value": "@variables('vInitialBoundaryLSN')",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "pErrorMessage": {
+                    "value": "Empty string",
+                    "type": "string"
+                  }
+                }
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "NB_Set_Load_Success",
+              "dependsOn": [
+                {
+                  "activity": "If_CDC_Enabled",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "ForEachPendingTable",
+        "dependsOn": [
+          {
+            "activity": "FilterPendingTables",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Filter",
+        "typeProperties": {
+          "items": {
+            "value": "@activity('LookupTable').output.value",
+            "type": "Expression"
+          },
+          "condition": {
+            "value": "@or(\n    equals(item().load_status, 'PENDING'),\n    equals(item().load_status, 'FAILED')\n)",
+            "type": "Expression"
+          }
+        },
+        "name": "FilterPendingTables",
+        "dependsOn": [
+          {
+            "activity": "LookupTable",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "pSourceSchema": {
+        "type": "string",
+        "defaultValue": "dbo"
+      },
+      "pSourceTable": {
+        "type": "string",
+        "defaultValue": "sales_order"
+      },
+      "pCaptureInstance": {
+        "type": "string",
+        "defaultValue": "dbo_sales_order"
+      },
+      "pDestinationSchema": {
+        "type": "string",
+        "defaultValue": "bronze"
+      },
+      "pDestinationSnapshotTable": {
+        "type": "string",
+        "defaultValue": "sales_order_snapshot"
+      },
+      "PL_Bronze_InitialLoad": {
+        "type": "string"
+      },
+      "vSnapshotBoundaryLSN": {
+        "type": "string"
+      }
+    },
+    "variables": {
+      "vSnapshotBoundaryLSN": {
+        "type": "String"
+      },
+      "vInitialBoundaryLSN": {
+        "type": "String"
+      }
+    }
+  }
+}

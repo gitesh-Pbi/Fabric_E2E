@@ -1,0 +1,610 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "LakehouseTableSource"
+          },
+          "datasetSettings": {
+            "type": "LakehouseTable",
+            "typeProperties": {
+              "schema": "bronze",
+              "table": "ingestion_metadata"
+            },
+            "schema": [],
+            "linkedService": {
+              "name": "LH_BrightLine",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000",
+                  "rootFolder": "Tables"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "firstRowOnly": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "LookupTable",
+        "dependsOn": []
+      },
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@activity('FilterCDCTables').output.value",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "IfCondition",
+              "typeProperties": {
+                "expression": {
+                  "value": "@equals(activity('Get_CDC_LSN_Range').output.firstRow.RetentionValid, 1)",
+                  "type": "Expression"
+                },
+                "ifTrueActivities": [
+                  {
+                    "type": "TridentNotebook",
+                    "typeProperties": {
+                      "notebookId": "7203e536-0bd2-944d-4077-14f4af4282d4",
+                      "workspaceId": "00000000-0000-0000-0000-000000000000",
+                      "parameters": {
+                        "pOperation": {
+                          "value": "START",
+                          "type": "string"
+                        },
+                        "pSourceSchema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pSourceTable": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pCaptureInstance": {
+                          "value": {
+                            "value": "@item().capture_instance",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pBatchId": {
+                          "value": {
+                            "value": "@variables('vbatchid')",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pFromLSN": {
+                          "value": {
+                            "value": "@activity('Filter_Current_Checkpoint').output.value[0].last_processed_lsn",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pToLSN": {
+                          "value": {
+                            "value": "@activity('Get_CDC_LSN_Range').output.firstRow.ToLSN_B64",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pRowsRead": {
+                          "value": "0",
+                          "type": "int"
+                        },
+                        "pErrorMessage": {
+                          "value": "",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "NB_CDC_START",
+                    "dependsOn": [
+                      {
+                        "activity": "Set_CDC_BatchId",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TridentNotebook",
+                    "typeProperties": {
+                      "notebookId": "7203e536-0bd2-944d-4077-14f4af4282d4",
+                      "workspaceId": "00000000-0000-0000-0000-000000000000",
+                      "parameters": {
+                        "pOperation": {
+                          "value": "SUCCESS",
+                          "type": "string"
+                        },
+                        "pSourceSchema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pSourceTable": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pCaptureInstance": {
+                          "value": {
+                            "value": "@item().capture_instance",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pBatchId": {
+                          "value": {
+                            "value": "@variables('vbatchid')",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pFromLSN": {
+                          "value": {
+                            "value": "@activity('Filter_Current_Checkpoint').output.value[0].last_processed_lsn",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pToLSN": {
+                          "value": {
+                            "value": "@activity('Get_CDC_LSN_Range').output.firstRow.ToLSN_B64",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pRowsRead": {
+                          "value": {
+                            "value": "@activity('Copy_CDC_To_Bronze').output.rowsRead",
+                            "type": "Expression"
+                          },
+                          "type": "int"
+                        },
+                        "pErrorMessage": {
+                          "value": "",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "NB_CDC_FINALIZE",
+                    "dependsOn": [
+                      {
+                        "activity": "Copy_CDC_To_Bronze",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Copy",
+                    "typeProperties": {
+                      "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": {
+                          "value": "\n@concat(\n'DECLARE @from_lsn BINARY(10) =\n    CONVERT(BINARY(10), ''',\nactivity('Get_CDC_LSN_Range').output.firstRow.FromLSN_Hex,\n''', 1);\n\nDECLARE @to_lsn BINARY(10) =\n    CONVERT(BINARY(10), ''',\nactivity('Get_CDC_LSN_Range').output.firstRow.ToLSN_Hex,\n''', 1);\n\nDECLARE @min_lsn BINARY(10) =\n    sys.fn_cdc_get_min_lsn(''',\nitem().capture_instance,\n''');\n\nIF @from_lsn <= @to_lsn\nBEGIN\n    SELECT *,\n        ''', variables('vbatchid'), ''' AS batch_id,\n        GETUTCDATE() AS extracted_at\n    FROM cdc.fn_cdc_get_all_changes_',\nitem().capture_instance,\n'(@from_lsn, @to_lsn, ''all update old'');\nEND\nELSE\nBEGIN\n    SELECT *,\n        ''', variables('vbatchid'), ''' AS batch_id,\n        GETUTCDATE() AS extracted_at\n    FROM cdc.fn_cdc_get_all_changes_',\nitem().capture_instance,\n'(@min_lsn, @to_lsn, ''all update old'')\n    WHERE 1 = 0;\nEND;'\n)\n",
+                          "type": "Expression"
+                        },
+                        "partitionOption": "None",
+                        "queryTimeout": "02:00:00",
+                        "isolationLevel": "ReadCommitted",
+                        "datasetSettings": {
+                          "type": "SqlServerTable",
+                          "typeProperties": {
+                            "database": "BrightlineOps"
+                          },
+                          "schema": [],
+                          "externalReferences": {
+                            "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "sink": {
+                        "type": "LakehouseTableSink",
+                        "tableActionOption": "Append",
+                        "applyVOrder": false,
+                        "enableTimestampNtz": false,
+                        "partitionOption": "None",
+                        "datasetSettings": {
+                          "type": "LakehouseTable",
+                          "typeProperties": {
+                            "schema": {
+                              "value": "bronze",
+                              "type": "Expression"
+                            },
+                            "table": {
+                              "value": "@concat(item().Source_table, '_cdc')",
+                              "type": "Expression"
+                            }
+                          },
+                          "schema": [],
+                          "linkedService": {
+                            "name": "LH_BrightLine",
+                            "properties": {
+                              "type": "Lakehouse",
+                              "typeProperties": {
+                                "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                                "rootFolder": "Tables"
+                              },
+                              "annotations": []
+                            }
+                          },
+                          "annotations": []
+                        }
+                      },
+                      "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                          "allowDataTruncation": true,
+                          "treatBooleanAsNumber": false
+                        }
+                      },
+                      "enableStaging": false
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Copy_CDC_To_Bronze",
+                    "dependsOn": [
+                      {
+                        "activity": "NB_CDC_START",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SetVariable",
+                    "typeProperties": {
+                      "variableName": "vbatchid",
+                      "value": {
+                        "value": "@guid()",
+                        "type": "Expression"
+                      }
+                    },
+                    "policy": {
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Set_CDC_BatchId",
+                    "dependsOn": []
+                  },
+                  {
+                    "type": "TridentNotebook",
+                    "typeProperties": {
+                      "notebookId": "7203e536-0bd2-944d-4077-14f4af4282d4",
+                      "workspaceId": "00000000-0000-0000-0000-000000000000",
+                      "parameters": {
+                        "pOperation": {
+                          "value": "FAILURE",
+                          "type": "string"
+                        },
+                        "pSourceSchema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pSourceTable": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pCaptureInstance": {
+                          "value": {
+                            "value": "@item().capture_instance",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pBatchId": {
+                          "value": {
+                            "value": "@variables('vbatchid')",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pFromLSN": {
+                          "value": {
+                            "value": "@activity('Get_CDC_LSN_Range').output.firstRow.CheckpointLSN",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pToLSN": {
+                          "value": {
+                            "value": "@activity('Get_CDC_LSN_Range').output.firstRow.ToLSN",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "pRowsRead": {
+                          "value": "0",
+                          "type": "int"
+                        },
+                        "pErrorMessage": {
+                          "value": {
+                            "value": "@string(coalesce(activity('Copy_CDC_To_Bronze').error.message, activity('NB_CDC_FINALIZE').error.message))",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "NB_CDC_FAILURE",
+                    "dependsOn": [
+                      {
+                        "activity": "Copy_CDC_To_Bronze",
+                        "dependencyConditions": [
+                          "Failed"
+                        ]
+                      },
+                      {
+                        "activity": "NB_CDC_FINALIZE",
+                        "dependencyConditions": [
+                          "Failed"
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "ifFalseActivities": [
+                  {
+                    "type": "Fail",
+                    "typeProperties": {
+                      "message": "CDC checkpoint is older than the minimum available LSN. A new initial snapshot and CDC baseline are required",
+                      "errorCode": "CDC_RETENTION_EXPIRED"
+                    },
+                    "name": "Retention_Expired",
+                    "dependsOn": []
+                  }
+                ]
+              },
+              "name": "If_Retention_Valid",
+              "dependsOn": [
+                {
+                  "activity": "Get_CDC_LSN_Range",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "LakehouseTableSource"
+                },
+                "datasetSettings": {
+                  "type": "LakehouseTable",
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "cdc_checkpoint"
+                  },
+                  "schema": [],
+                  "linkedService": {
+                    "name": "LH_BrightLine",
+                    "properties": {
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "artifactId": "aa3e8c07-d65b-bdf4-4d3b-c297ce752a49",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000",
+                        "rootFolder": "Tables"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                },
+                "firstRowOnly": false
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Get_CDC_Checkpoint",
+              "dependsOn": []
+            },
+            {
+              "type": "Filter",
+              "typeProperties": {
+                "items": {
+                  "value": "@activity('Get_CDC_Checkpoint').output.value",
+                  "type": "Expression"
+                },
+                "condition": {
+                  "value": "@and(\n    equals(\n        item().source_schema,\n        pipeline().parameters.pSourceSchema\n    ),\n    and(\n        equals(item().source_table, pipeline().parameters.pSourceTable),\n        equals(item().capture_instance, pipeline().parameters.pCaptureInstance)\n    )\n)",
+                  "type": "Expression"
+                }
+              },
+              "name": "Filter_Current_Checkpoint",
+              "dependsOn": [
+                {
+                  "activity": "Get_CDC_Checkpoint",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "SqlServerSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat(\n'DECLARE @b64 VARCHAR(30) = ''',\nactivity('Filter_Current_Checkpoint').output.value[0].last_processed_lsn,\n''';\n\nDECLARE @xml XML = CAST(''<x>'' + @b64 + ''</x>'' AS XML);\n\nDECLARE @checkpoint BINARY(10) =\n    @xml.value(''xs:base64Binary((/x/text())[1])'', ''VARBINARY(10)'');\n\nDECLARE @capture_instance SYSNAME = ''',\npipeline().parameters.pCaptureInstance,\n''';\n\nDECLARE @min_lsn BINARY(10) =\n    sys.fn_cdc_get_min_lsn(@capture_instance);\n\nDECLARE @max_lsn BINARY(10) =\n    sys.fn_cdc_get_max_lsn();\n\nDECLARE @from_lsn BINARY(10) =\n    sys.fn_cdc_increment_lsn(@checkpoint);\n\nDECLARE @checkpoint_b64 VARCHAR(30) =\n    (SELECT @checkpoint FOR XML PATH(''''), BINARY BASE64);\n\nDECLARE @to_lsn_b64 VARCHAR(30) =\n    (SELECT @max_lsn FOR XML PATH(''''), BINARY BASE64);\n\nSELECT\n    CONVERT(VARCHAR(22), @min_lsn, 1) AS MinLSN,\n    @checkpoint_b64 AS CheckpointLSN_B64,\n    CONVERT(VARCHAR(22), @from_lsn, 1) AS FromLSN_Hex,\n    CONVERT(VARCHAR(22), @max_lsn, 1) AS ToLSN_Hex,\n    @to_lsn_b64 AS ToLSN_B64,\n    CASE WHEN @checkpoint < @min_lsn THEN 0 ELSE 1 END AS RetentionValid,\n    CASE WHEN @from_lsn <= @max_lsn THEN 1 ELSE 0 END AS HasLSNRange;'\n)",
+                    "type": "Expression"
+                  },
+                  "partitionOption": "None",
+                  "isolationLevel": "ReadCommitted"
+                },
+                "datasetSettings": {
+                  "type": "SqlServerTable",
+                  "typeProperties": {
+                    "database": "BrightlineOps"
+                  },
+                  "schema": [],
+                  "externalReferences": {
+                    "connection": "d68bc882-f21a-41e8-82e3-010f924bea2d"
+                  },
+                  "annotations": []
+                }
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Get_CDC_LSN_Range",
+              "dependsOn": [
+                {
+                  "activity": "Filter_Current_Checkpoint",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "ForEachCDCTable",
+        "dependsOn": [
+          {
+            "activity": "FilterCDCTables",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Filter",
+        "typeProperties": {
+          "items": {
+            "value": "@activity('LookupTable').output.value",
+            "type": "Expression"
+          },
+          "condition": {
+            "value": "@and(\n    not(empty(item().capture_instance)),\n    equals(item().load_status, 'SUCCEEDED')\n)",
+            "type": "Expression"
+          }
+        },
+        "name": "FilterCDCTables",
+        "dependsOn": [
+          {
+            "activity": "LookupTable",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "pSourceSchema": {
+        "type": "string",
+        "defaultValue": "dbo"
+      },
+      "pSourceTable": {
+        "type": "string",
+        "defaultValue": "sales_order"
+      },
+      "pCaptureInstance": {
+        "type": "string",
+        "defaultValue": "dbo_sales_order"
+      },
+      "pDestinationSchema": {
+        "type": "string",
+        "defaultValue": "bronze"
+      },
+      "pDestinationSnapshotTable": {
+        "type": "string",
+        "defaultValue": "sales_order_snapshot"
+      },
+      "PL_Bronze_InitialLoad": {
+        "type": "string"
+      },
+      "vSnapshotBoundaryLSN": {
+        "type": "string"
+      }
+    },
+    "variables": {
+      "vSnapshotBoundaryLSN": {
+        "type": "String"
+      },
+      "vInitialBoundaryLSN": {
+        "type": "String"
+      },
+      "vbatchid": {
+        "type": "String"
+      }
+    }
+  }
+}
