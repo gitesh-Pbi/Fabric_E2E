@@ -1,0 +1,12 @@
+﻿find_replace:
+  # Replace DEV Workspace ID with the target workspace ID automatically
+  - find_value: "<YOUR-DEV-WORKSPACE-ID>"
+    replace_value:
+      Test: "."
+      Prod: "."
+
+  # Replace DEV Lakehouse ID with the target workspace's LH_Brighline ID
+  - find_value: "<YOUR-DEV-LAKEHOUSE-ID>"
+    replace_value:
+      Test: ".Lakehouse.LH_Brighline."
+      Prod: ".Lakehouse.LH_Brighline."
