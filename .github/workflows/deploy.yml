@@ -1,0 +1,43 @@
+name: Fabric CI-CD
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'fabric_items/**'
+      - 'scripts/**'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run pre-deploy validation
+        run: python ./scripts/validate.py
+
+  deploy-test:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: Test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install fabric-cicd azure-identity
+      - name: Azure Login (Service Principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Deploy to Fabric Test Workspace
+        run: |
+          python ./scripts/publish.py \
+            --workspace-id "${{ vars.TEST_WORKSPACE_ID }}" \
+            --environment "Test"
