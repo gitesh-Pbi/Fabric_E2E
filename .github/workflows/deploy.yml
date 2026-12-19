@@ -1,38 +1,37 @@
-name: Fabric CI-CD
+name: Fabric CI/CD Pipeline
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'fabric_items/**'
-      - 'scripts/**'
   pull_request:
+    branches: [ main ]
+  push:
     branches: [ main ]
 
 jobs:
   validate:
+    name: Validate Fabric Items
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run pre-deploy validation
+      - run: pip install fabric-cicd azure-identity pyyaml
+      - name: Run Validation
         run: python ./scripts/validate.py
 
   deploy-test:
-    needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy to Fabric Test
     runs-on: ubuntu-latest
-    environment: Test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    environment: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install dependencies
-        run: pip install fabric-cicd azure-identity
-      - name: Deploy to Fabric Test Workspace
+      - run: pip install fabric-cicd azure-identity
+      - name: Deploy to Test Workspace
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -41,4 +40,25 @@ jobs:
           python ./scripts/publish.py \
             --workspace-id "${{ vars.TEST_WORKSPACE_ID }}" \
             --environment "Test"
-            
+
+  deploy-prod:
+    name: Deploy to Fabric Prod
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy-test
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install fabric-cicd azure-identity
+      - name: Deploy to Prod Workspace
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          python ./scripts/publish.py \
+            --workspace-id "${{ vars.PROD_WORKSPACE_ID }}" \
+            --environment "Prod"
