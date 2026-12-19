@@ -32,12 +32,13 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: pip install fabric-cicd azure-identity
-      - name: Azure Login (Service Principal)
-        uses: azure/login@v2
-        with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Deploy to Fabric Test Workspace
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
         run: |
           python ./scripts/publish.py \
             --workspace-id "${{ vars.TEST_WORKSPACE_ID }}" \
             --environment "Test"
+            
