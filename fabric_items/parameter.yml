@@ -1,12 +1,22 @@
 ﻿find_replace:
   # Replace DEV Workspace ID with the target workspace ID automatically
-  - find_value: "<YOUR-DEV-WORKSPACE-ID>"
+  - find_value: "72ee0360-8ca0-40a7-b349-902638ca9da8"
     replace_value:
-      Test: "."
-      Prod: "."
+      Test: "$workspace.$id"
+      Prod: "$workspace.$id"
 
   # Replace DEV Lakehouse ID with the target workspace's LH_Brighline ID
   - find_value: "<YOUR-DEV-LAKEHOUSE-ID>"
     replace_value:
-      Test: ".Lakehouse.LH_Brighline."
-      Prod: ".Lakehouse.LH_Brighline."
+      Test: "$items.Lakehouse.LH_Brighline.$id"
+      Prod: "$items.Lakehouse.LH_Brighline.$id"
+
+key_value_replace:
+  # Swap Data Pipeline connection GUIDs by JSON key (matches top-level and nested activities)
+  - find_key: "$..externalReferences.connection"
+    replace_value:
+      Test: "d68bc882-f21a-41e8-82e3-010f924bea2d"
+      Prod: "d68bc882-f21a-41e8-82e3-010f924bea2d"
+    item_type: "DataPipeline"
+    # Optional: uncomment and duplicate per pipeline if they use different connections
+    # item_name: "copytostage"
