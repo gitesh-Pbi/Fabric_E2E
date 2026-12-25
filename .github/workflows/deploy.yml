@@ -6,6 +6,11 @@ on:
   push:
     branches: [ main ]
 
+# Grant GitHub Actions permission to mint an OIDC JWT token for Azure/Fabric login
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   validate:
     name: Validate Fabric Items
@@ -31,11 +36,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install fabric-cicd azure-identity
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
       - name: Deploy to Test Workspace
-        env:
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
         run: |
           python ./scripts/publish.py \
             --workspace-id "${{ vars.TEST_WORKSPACE_ID }}" \
@@ -53,11 +62,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install fabric-cicd azure-identity
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
       - name: Deploy to Prod Workspace
-        env:
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
         run: |
           python ./scripts/publish.py \
             --workspace-id "${{ vars.PROD_WORKSPACE_ID }}" \
